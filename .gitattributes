@@ -1,0 +1,7 @@
+# Keep LF line endings in the repo and working copy (Prettier expects LF), regardless of OS settings.
+* text=auto eol=lf
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary

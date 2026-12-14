@@ -1,0 +1,19 @@
+@import "tailwindcss";
+/* Self-hosted variable font (Hebrew + Latin subsets): no request to Google Fonts, no layout shift from a late swap. */
+@import "@fontsource-variable/heebo";
+
+/* Design tokens. Tailwind v4 reads these and generates utilities (e.g. font-sans, text-brand). */
+@theme {
+  --font-sans: "Heebo Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-brand: oklch(0.55 0.12 190);
+  --color-ink: oklch(0.25 0.02 250);
+  --color-paper: oklch(0.985 0.005 90);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-paper);
+  }
+}

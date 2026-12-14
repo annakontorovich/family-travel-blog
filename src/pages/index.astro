@@ -1,0 +1,20 @@
+---
+// Phase 0 placeholder home page. File-based routing: src/pages/index.astro -> "/".
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
+---
+
+<BaseLayout>
+  <main class="mx-auto max-w-3xl px-6 py-16">
+    <h1 class="text-4xl font-bold text-brand">{SITE_TITLE}</h1>
+    <p class="mt-4 text-lg">{SITE_DESCRIPTION}</p>
+
+    {/* border-s / ps-4 = "start" side: right edge in RTL, left in LTR. Avoid border-l / pl-* for direction-dependent spacing. */}
+    <section class="mt-10 border-s-4 border-brand ps-4">
+      <h2 class="text-2xl font-semibold">בקרוב</h2>
+      <p class="mt-2">
+        סיפורי טיולים, מסלולים יום-אחר-יום, גלריות, מפות עם מסלולי GPX וטיפים למשפחות עם ילדים.
+      </p>
+    </section>
+  </main>
+</BaseLayout>
