@@ -1,0 +1,103 @@
+---
+// Dynamic route: one static page per trip, generated at build time from getStaticPaths().
+import { Image } from "astro:assets";
+import { getEntries, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getItinerary, getTrips } from "../../lib/content";
+import { dayCount, formatAge, formatDate, formatRange, transportLabel } from "../../lib/format";
+
+export async function getStaticPaths() {
+  const trips = await getTrips();
+  return trips.map((trip) => ({ params: { slug: trip.id }, props: { trip } }));
+}
+
+const { trip } = Astro.props;
+const { Content } = await render(trip);
+const t = trip.data;
+
+// Resolve each stop's place references and render its MDX body up front.
+const stops = await Promise.all(
+  (await getItinerary(trip.id)).map(async (entry) => ({
+    entry,
+    places: await getEntries(entry.data.places),
+    Body: (await render(entry)).Content,
+  })),
+);
+---
+
+<BaseLayout title={t.title} description={t.summary}>
+  <main class="mx-auto max-w-5xl px-4 py-10">
+    <a href="/trips/" class="text-sm text-brand hover:underline">
+      ← כל הטיולים
+    </a>
+
+    <header class="mt-4">
+      <h1 class="text-4xl font-bold">{t.title}</h1>
+      <p class="mt-3 text-lg">{t.summary}</p>
+      <dl class="mt-6 grid grid-cols-2 gap-4 rounded-lg bg-white p-4 shadow-sm sm:grid-cols-4">
+        <div>
+          <dt class="text-sm text-gray-500">משך</dt>
+          <dd class="font-semibold">{dayCount(t.startDate, t.endDate)} ימים</dd>
+        </div>
+        <div>
+          <dt class="text-sm text-gray-500">תאריכים</dt>
+          <dd class="font-semibold">
+            {formatDate(t.startDate)} – {formatDate(t.endDate)}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm text-gray-500">גילאי הילדים</dt>
+          <dd class="font-semibold">{t.kidsAgesMonths.map(formatAge).join(", ")}</dd>
+        </div>
+        <div>
+          <dt class="text-sm text-gray-500">תחבורה</dt>
+          <dd class="font-semibold">{transportLabel[t.transport]}</dd>
+        </div>
+      </dl>
+    </header>
+
+    <Image
+      src={t.cover}
+      alt={t.coverAlt}
+      widths={[640, 1024, 1600]}
+      sizes="(min-width: 1024px) 1024px, 100vw"
+      class="mt-8 max-h-[70vh] w-full rounded-lg object-cover"
+      loading="eager"
+    />
+
+    <article class="mt-8">
+      <Content />
+    </article>
+
+    <h2 class="mt-12 text-3xl font-bold">המסלול</h2>
+    <ol class="mt-6 space-y-12">
+      {stops.map(({ entry, places, Body }) => (
+        <li id={entry.id.split("/").pop()} class="border-s-4 border-brand ps-4">
+          <p class="text-sm text-gray-500">
+            {formatRange(entry.data.startDate, entry.data.endDate)}
+          </p>
+          <h3 class="text-2xl font-semibold">{entry.data.title}</h3>
+          {places.length > 0 && (
+            <p class="mt-1 text-sm">📍 {places.map((p) => p.data.name).join(" · ")}</p>
+          )}
+          <div class="mt-3">
+            <Body />
+          </div>
+          {entry.data.photos.length > 0 && (
+            <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+              {entry.data.photos.map((photo, i) => (
+                <Image
+                  src={photo.src}
+                  alt={photo.alt ?? `${entry.data.title}, תמונה ${i + 1}`}
+                  widths={[300, 600]}
+                  sizes="(min-width: 1024px) 25vw, 50vw"
+                  class="aspect-square w-full rounded object-cover"
+                />
+              ))}
+            </div>
+          )}
+        </li>
+      ))}
+    </ol>
+  </main>
+</BaseLayout>

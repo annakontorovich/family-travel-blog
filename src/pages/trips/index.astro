@@ -1,0 +1,37 @@
+---
+import { Image } from "astro:assets";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getTrips } from "../../lib/content";
+import { dayCount, formatAge } from "../../lib/format";
+
+const trips = await getTrips();
+---
+
+<BaseLayout title="טיולים">
+  <main class="mx-auto max-w-5xl px-4 py-10">
+    <h1 class="text-4xl font-bold">הטיולים שלנו</h1>
+    <ul class="mt-8 grid gap-6 sm:grid-cols-2">
+      {trips.map((trip) => (
+        <li class="overflow-hidden rounded-lg bg-white shadow-sm">
+          <a href={`/trips/${trip.id}/`} class="block hover:opacity-90">
+            <Image
+              src={trip.data.cover}
+              alt={trip.data.coverAlt}
+              widths={[400, 800]}
+              sizes="(min-width: 640px) 50vw, 100vw"
+              class="aspect-video w-full object-cover"
+            />
+            <div class="p-4">
+              <h2 class="text-xl font-semibold">{trip.data.title}</h2>
+              <p class="mt-1 text-sm text-gray-500">
+                {dayCount(trip.data.startDate, trip.data.endDate)} ימים · ילדים בני{" "}
+                {trip.data.kidsAgesMonths.map(formatAge).join(" ו-")}
+              </p>
+              <p class="mt-2">{trip.data.summary}</p>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</BaseLayout>
